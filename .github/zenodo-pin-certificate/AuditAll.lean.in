@@ -1,0 +1,37 @@
+-- Copyright (c) 2026 Benjamin Stanley Frohman. Licensed under Apache-2.0.
+-- Generated in CI: collectAxioms (the function behind #print axioms) for every
+-- non-internal declaration of the audited modules.
+import Lean
+import @@MODULE@@
+open Lean Elab Command
+
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let prefixes : Array Name := #[`@@MODULE@@]
+  let std : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
+  let mut total := 0
+  let mut bad := 0
+  let mut userAxioms := 0
+  let mut nMods := 0
+  for (modName, data) in env.header.moduleNames.zip env.header.moduleData do
+    unless prefixes.contains modName do continue
+    nMods := nMods + 1
+    for n in data.constNames do
+      if n.isInternal then continue
+      let some ci := env.find? n | continue
+      if ci matches .axiomInfo _ then
+        userAxioms := userAxioms + 1
+        IO.println s!"AXIOM DECLARATION {n} ({modName})"
+      let axs ← collectAxioms n
+      total := total + 1
+      let extra := axs.filter (fun a => !std.contains a)
+      if extra.isEmpty then
+        IO.println s!"{n} ({modName}): {axs.toList}"
+      else
+        bad := bad + 1
+        IO.println s!"NONSTANDARD {n} ({modName}): {axs.toList}"
+  IO.println s!"AUDIT SUMMARY: {nMods} modules, {total} declarations, {bad} with axioms beyond propext/Classical.choice/Quot.sound, {userAxioms} axiom declarations"
+  if bad == 0 && userAxioms == 0 && total > 0 then
+    IO.println "AUDIT PASS"
+  else
+    IO.println "AUDIT FAIL"

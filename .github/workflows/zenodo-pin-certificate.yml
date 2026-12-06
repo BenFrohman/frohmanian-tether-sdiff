@@ -1,0 +1,144 @@
+# Copyright (c) 2026 Benjamin Stanley Frohman. Licensed under Apache-2.0.
+#
+# Certificate for the Lean code pinned by a Zenodo record. This branch is the pinned
+# commit plus one commit that adds only files under .github/. Real lake build with the
+# repository's own lean-toolchain and lake-manifest.json and the Mathlib cache. Every
+# build log is scanned in full with no exclusions. Uploads the logs, lake-manifest.json,
+# the pin hashes, and #print axioms (collectAxioms) output for every declaration of the
+# audited modules.
+name: Zenodo pin certificate
+
+on:
+  push:
+    branches: ['cert/zenodo-24810523-b497281']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PINNED_COMMIT: "b497281f935f256d2a05372d5955296794f1d46d"
+  LEAN_DIR: "."
+  EXTRA_GLOBS: "FrohmanianTether.lean FrohmanianTether/*.lean Scratch/*.lean"
+  REPO_AUDIT: "scripts/AxiomAudit.lean scripts/PrintScratchAxioms.lean"
+  MANIFEST_PATH: "lake-manifest.json"
+
+jobs:
+  certificate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Install elan (toolchain from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Pins and environment
+        run: |
+          set -euo pipefail
+          O="$GITHUB_WORKSPACE/cert-out"; mkdir -p "$O"
+          test "$(git rev-parse HEAD^)" = "$PINNED_COMMIT"
+          git diff --name-only "$PINNED_COMMIT" HEAD | tee "$O/files-changed-vs-pinned-commit.txt"
+          if grep -v '^\.github/' "$O/files-changed-vs-pinned-commit.txt"; then echo "FAIL: non-CI file differs from the pinned commit"; exit 1; fi
+          cd "$LEAN_DIR"
+          cp lake-manifest.json "$O/lake-manifest.json"
+          cp lean-toolchain "$O/lean-toolchain"
+          sha256sum lake-manifest.json lean-toolchain | tee "$O/pin-hashes.txt"
+          echo "lake-manifest.json sha256 at the pinned commit: $(git show "$PINNED_COMMIT:$MANIFEST_PATH" | sha256sum | awk '{print $1}')" | tee -a "$O/pin-hashes.txt"
+          test "$(git show "$PINNED_COMMIT:$MANIFEST_PATH" | sha256sum | awk '{print $1}')" = "$(sha256sum lake-manifest.json | awk '{print $1}')"
+          {
+            echo "commit (HEAD, CI-only child of the pin): $(git rev-parse HEAD)"
+            echo "pinned commit: $PINNED_COMMIT"
+            echo "lean dir: $LEAN_DIR"
+            echo "lean-toolchain: $(cat lean-toolchain)"
+            echo "lean --version: $(lean --version)"
+            echo "lake --version: $(lake --version)"
+            echo "lake_manifest_sha256: $(sha256sum lake-manifest.json | awk '{print $1}')"
+            echo "date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "runner: $RUNNER_OS $RUNNER_ARCH ($ImageOS $ImageVersion)"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (attempt $GITHUB_RUN_ATTEMPT)"
+          } | tee "$O/environment.txt"
+      - name: Get Mathlib cache (never rebuilds Mathlib from source)
+        working-directory: ${{ env.LEAN_DIR }}
+        run: lake exe cache get
+      - name: lake build (default targets)
+        working-directory: ${{ env.LEAN_DIR }}
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee "$GITHUB_WORKSPACE/cert-out/build.log"
+      - name: lake build of every audited module (explicit module targets)
+        working-directory: ${{ env.LEAN_DIR }}
+        run: |
+          set -o pipefail
+          : > "$GITHUB_WORKSPACE/cert-out/extra-modules.txt"
+          for g in $EXTRA_GLOBS; do git ls-files -- "$g"; done | sort -u | sed 's/\.lean$//; s#/#.#g' > "$GITHUB_WORKSPACE/cert-out/extra-modules.txt"
+          cat "$GITHUB_WORKSPACE/cert-out/extra-modules.txt"
+          if [ -s "$GITHUB_WORKSPACE/cert-out/extra-modules.txt" ]; then
+            lake build $(cat "$GITHUB_WORKSPACE/cert-out/extra-modules.txt") 2>&1 | tee "$GITHUB_WORKSPACE/cert-out/build-extra.log"
+          else
+            echo "no extra modules" | tee "$GITHUB_WORKSPACE/cert-out/build-extra.log"
+          fi
+      - name: Guard lake-manifest.json against drift
+        working-directory: ${{ env.LEAN_DIR }}
+        run: git diff --exit-code -- lake-manifest.json lean-toolchain
+      - name: Full build log scan (no exclusions)
+        run: |
+          set -euo pipefail
+          O="$GITHUB_WORKSPACE/cert-out"
+          L="$O/build.log $O/build-extra.log"
+          if grep -nE "declaration uses '?sorry'?" $L; then echo "FAIL: a build log reports a declaration that uses sorry" | tee "$O/build-scan.txt"; exit 1; fi
+          if grep -nE "^error|: error" $L; then echo "FAIL: a build log reports an error" | tee "$O/build-scan.txt"; exit 1; fi
+          grep -q "Build completed successfully" "$O/build.log"
+          echo "PASS: $(cat $L | wc -l) log lines scanned in build.log and build-extra.log; 0 'declaration uses sorry', 0 errors" | tee "$O/build-scan.txt"
+      - name: Source scan, report only (sorry / admit / native_decide / axiom / True placeholders)
+        working-directory: ${{ env.LEAN_DIR }}
+        run: |
+          O="$GITHUB_WORKSPACE/cert-out"
+          {
+            echo "tracked .lean files: $(git ls-files '*.lean' | wc -l)"
+            for pat in '\bsorry\b' '\badmit\b' 'native_decide' '^\s*axiom\s' ':\s*True\s*:=' ':=\s*trivial\b'; do
+              echo "== pattern: $pat"; git ls-files -z '*.lean' | xargs -0 grep -nP "$pat" || echo "(no matches)"
+            done
+          } 2>&1 | tee "$O/source-scan.txt"
+      - name: Repository's own axiom audit script
+        working-directory: ${{ env.LEAN_DIR }}
+        run: |
+          set -o pipefail
+          : > "$GITHUB_WORKSPACE/cert-out/repo-axiom-audit.txt"
+          for f in $REPO_AUDIT; do
+            echo "== lake env lean $f" | tee -a "$GITHUB_WORKSPACE/cert-out/repo-axiom-audit.txt"
+            lake env lean "$f" 2>&1 | tee -a "$GITHUB_WORKSPACE/cert-out/repo-axiom-audit.txt"
+          done
+          if grep -nE "sorryAx|ofReduceBool|error" "$GITHUB_WORKSPACE/cert-out/repo-axiom-audit.txt"; then exit 1; fi
+      - name: '#print axioms (collectAxioms) for every declaration of the audited modules'
+        working-directory: ${{ env.LEAN_DIR }}
+        run: |
+          set -o pipefail
+          O="$GITHUB_WORKSPACE/cert-out"; mkdir -p "$O/audit-files"
+          : > "$O/axioms-all.txt"; fail=0
+          while read -r m; do
+            [ -n "$m" ] || continue
+            f="$O/audit-files/Audit_${m//./_}.lean"
+            sed "s/@@MODULE@@/$m/g" "$GITHUB_WORKSPACE/.github/zenodo-pin-certificate/AuditAll.lean.in" > "$f"
+            echo "== module $m" | tee -a "$O/axioms-all.txt"
+            lake env lean "$f" > "$O/one.txt" 2>&1 || { echo "LEAN EXIT NONZERO for $m"; fail=1; }
+            cat "$O/one.txt" >> "$O/axioms-all.txt"
+            grep "^AUDIT SUMMARY" "$O/one.txt" || { echo "NO SUMMARY for $m"; fail=1; }
+            grep -q "^AUDIT PASS" "$O/one.txt" || fail=1
+          done < "$O/extra-modules.txt"
+          rm -f "$O/one.txt"
+          echo "modules audited: $(grep -c . "$O/extra-modules.txt"); PASS: $(grep -c '^AUDIT PASS' "$O/axioms-all.txt"); FAIL: $(grep -c '^AUDIT FAIL' "$O/axioms-all.txt"); declarations: $(grep '^AUDIT SUMMARY' "$O/axioms-all.txt" | awk '{s+=$5} END {print s}')" | tee "$O/axioms-summary.txt"
+          if [ "$fail" -ne 0 ]; then echo "AUDIT OVERALL FAIL" | tee -a "$O/axioms-summary.txt"; exit 1; fi
+          echo "AUDIT OVERALL PASS" | tee -a "$O/axioms-summary.txt"
+      - name: SHA256SUMS of the certificate files
+        if: always()
+        run: |
+          cd "$GITHUB_WORKSPACE/cert-out" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS && cat SHA256SUMS
+      - name: Upload certificate files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zenodo-pin-certificate
+          path: cert-out/
