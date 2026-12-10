@@ -8,6 +8,17 @@
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--7068--3718-brightgreen.svg)](https://orcid.org/0009-0006-7068-3718)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24148268.svg)](https://doi.org/10.5281/zenodo.24148268)
 
+## Current official CI kernel certificate
+
+[certificates/kernel-certificate-run45471060800-453d22f9/](certificates/kernel-certificate-run45471060800-453d22f9/) holds the unmodified CI artifact from [run 45471060800](https://github.com/BenFrohman/frohmanian-tether-sdiff/actions/runs/45471060800) on commit `453d22f9` (main), whose Lean sources match this branch. Quoted from its files:
+- `lean-toolchain: leanprover/lean4:v4.30.0-rc1`
+- `Build completed successfully (8390 jobs).`
+- `RESULT: 0 hits`
+- `AUDIT PASS: 1904 theorems in 91 modules depend only on propext, Classical.choice, Quot.sound (or on no axioms)`
+- `RESULT: 153 of 153 modules replayed through the kernel, 0 failures`
+
+The earlier certificate files in `certificates/` (run 42909211506, run 42909284785, run 42910656109, run 42910656114, run 43107567565, run 43158531834, run 43928069777, run 43928116535, run 43932523196, run 43937873684) are kept unchanged as history.
+
 ## Kernel certificate
 
 [certificates/CERTIFICATE.md](certificates/CERTIFICATE.md): commit `ec37cc2`, `leanprover/lean4:v4.30.0-rc1`. `lake build` passes; the sorry/axiom scan finds 0 hits; **920 theorems depend only on `propext`, `Classical.choice`, `Quot.sound`**; 42 of 42 modules replayed through the kernel, 0 failures ([CI run](https://github.com/BenFrohman/frohmanian-tether-sdiff/actions/runs/43937873684)).
@@ -409,3 +420,13 @@ Apache 2.0 (see `LICENSE`). Cite via `CITATION.cff` or the Zenodo record of vers
 ## Copyright
 
 © 2026 Benjamin Stanley Frohman.
+
+## Zenodo records: current versions
+
+Zenodo records cited above or linking to this repository, with their concept DOI and the current version on Zenodo. Version DOIs cited elsewhere in this README for a specific earlier version are left as they were.
+
+- A Kernel-Checked Conditional Reduction of Fefferman's Navier–Stokes Problem (A) to a Lipschitz Tether Rate and a Kato Maximal Solution: concept DOI (all versions) [10.5281/zenodo.24152112](https://doi.org/10.5281/zenodo.24152112); current version 1.0.1 (2026-12-03) [10.5281/zenodo.24810523](https://doi.org/10.5281/zenodo.24810523).
+- The Truth Gate: Locking Lean Formalizations to Their Papers' Exact Claims: concept DOI (all versions) [10.5281/zenodo.24296029](https://doi.org/10.5281/zenodo.24296029); current version 1.0.2 (2026-12-03) [10.5281/zenodo.24810506](https://doi.org/10.5281/zenodo.24810506).
+- Local Kato Theory for the Incompressible Navier–Stokes Equations on ℝ³, Kernel-Checked in Lean 4: A Maximal Solution with an H³ Blow-up Alternative for ν > 0 (Not Global Regularity; Not Fefferman's Problem (A)): concept DOI (all versions) [10.5281/zenodo.24302257](https://doi.org/10.5281/zenodo.24302257); current version 1.0 (2026-11-17) [10.5281/zenodo.24302258](https://doi.org/10.5281/zenodo.24302258).
+- The Frohmanian Tether on the Coadjoint Orbit: A Lean-Synchronized Statement: concept DOI (all versions) [10.5281/zenodo.23940665](https://doi.org/10.5281/zenodo.23940665); current version 1.0.0 (2026-11-11) [10.5281/zenodo.23940666](https://doi.org/10.5281/zenodo.23940666).
+- The Frohmanian Tether on SDiff(T^3): A Metriplectic Correction, Its Canonicity, and an Obstruction to Damping: concept DOI (all versions) [10.5281/zenodo.24081952](https://doi.org/10.5281/zenodo.24081952); current version 0.1.1 (2026-11-09) [10.5281/zenodo.24081953](https://doi.org/10.5281/zenodo.24081953).
