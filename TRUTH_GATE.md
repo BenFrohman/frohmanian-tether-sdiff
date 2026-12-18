@@ -153,7 +153,7 @@ python3 -m unittest discover -s scripts/tests -p 'test_truth_gate_classify.py' -
 ## The locked claim of this repository
 
 * Paper: `manuscript/main.tex`
-* sha256: `b1e6a8e942383a99f501062261ae75f57f69986059e0a2f1087ea9503f880de9`
+* sha256: `1c2592e8e15f54390bb714daa6437395cf76d41e17bd9791712ae0d6008b7b3a`
 * Section: Section 2 "Main results of version 0.1.5", Definition def:ptb ("The Frohmanian tether bound") and Theorem thm:mainA ("Main theorem, kernel-checked")
 * Main theorem(s): `FrohmanianTether.ClayStatements.clay_B_exact_of_periodic_tether_bound`
 * Lock file: `TRUTH_GATE.lock`; semantics: `FrohmanianTether/Semantics.lean`

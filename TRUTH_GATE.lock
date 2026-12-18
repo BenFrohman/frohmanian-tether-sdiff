@@ -2,7 +2,7 @@
   "semantics_file": "FrohmanianTether/Semantics.lean",
   "semantics_module": "FrohmanianTether.Semantics",
   "paper_path": "manuscript/main.tex",
-  "paper_sha256": "b1e6a8e942383a99f501062261ae75f57f69986059e0a2f1087ea9503f880de9",
+  "paper_sha256": "1c2592e8e15f54390bb714daa6437395cf76d41e17bd9791712ae0d6008b7b3a",
   "main_theorems": [
     "FrohmanianTether.ClayStatements.clay_B_exact_of_periodic_tether_bound"
   ],
