@@ -6,7 +6,7 @@
 [![Mathlib](https://img.shields.io/badge/Mathlib-v4.30.0--rc1-blue.svg)](https://github.com/leanprover-community/mathlib4)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--7068--3718-brightgreen.svg)](https://orcid.org/0009-0006-7068-3718)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24148268.svg)](https://doi.org/10.5281/zenodo.24148268)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24410751.svg)](https://doi.org/10.5281/zenodo.24410751)
 
 ## Current official CI kernel certificate
 
@@ -25,19 +25,17 @@ The earlier certificate files in `certificates/` (run 42909211506, run 429092847
 
 Paper [10.5281/zenodo.24152113](https://doi.org/10.5281/zenodo.24152113) (conditional reduction of Fefferman's Problem (A)): [certificates/fefferman-clay-a-conditional/CERTIFICATE.md](certificates/fefferman-clay-a-conditional/CERTIFICATE.md). At `b497281` (feat/r3-bkm-continuation) the 102 Scratch theorems and at `7745af0` (feat/tether-rate-derivation, CI [43932523196](https://github.com/BenFrohman/frohmanian-tether-sdiff/actions/runs/43932523196)) the 69 Appendix B theorems, including the conditional main theorem `clay_A_fefferman_of_rateLipschitz_of_kato`, depend only on `propext`, `Classical.choice`, `Quot.sound`. The root `CERTIFICATE.md` describes release 0.1.5 at `5d7c9d0` and is superseded by `certificates/CERTIFICATE.md` for the current `main`.
 
-Lean 4 formalization and manuscript for *The Frohmanian Tether Bound Implies Global Smoothness on 𝕋³ under Beale–Kato–Majda Continuation, and Implies BKM Integrability: Kernel-Checked Conditional Theorems in Lean 4* (Benjamin Stanley Frohman), version 0.1.6.
+Lean 4 formalization and manuscript for *The Frohmanian Tether Bound Implies Global Smoothness on 𝕋³ under Beale–Kato–Majda Continuation, and Implies BKM Integrability: Kernel-Checked Conditional Theorems in Lean 4* (Benjamin Stanley Frohman), version 0.1.7.
 
-## Scope (read this first)
+## Scope
 
-**Not peer-reviewed. Not an unconditional Navier–Stokes proof.** **This repository does not prove
-global regularity of the 3D Navier–Stokes equations and makes no claim toward the Clay Millennium
-Problem.** All results about the full program are *conditional
-implications*: every open assumption is an explicit Lean hypothesis (full list by Lean name under
-"Remaining assumptions" below).
+All main regularity results in this repository are conditional implications proved in Lean 4: every
+open assumption is stated as an explicit Lean hypothesis (listed by Lean name under "Remaining
+assumptions" below).
 
 ## Fefferman Problem (A) reduction and tether-rate refutation (included in version 0.1.6)
 
-**Conditional only. Clay (A) is not proved.** Merged in PR #4 and included on `main` at
+Conditional reduction merged in PR #4 and included on `main` at
 `4aba751`. Kernel-checked at commit `4010251` (Lean `v4.30.0-rc1`, Mathlib `0c154d67`; axioms only
 `propext`, `Classical.choice`, `Quot.sound`; rebuild: `bash scripts/verify.sh`). Full details and
 `#print axioms` output are in `CERTIFICATE.md`.
@@ -415,7 +413,7 @@ hypothesis.
 
 ## License
 
-Apache 2.0 (see `LICENSE`). Cite via `CITATION.cff` or the Zenodo record of version 0.1.6, [`10.5281/zenodo.24148268`](https://doi.org/10.5281/zenodo.24148268) ([record](https://zenodo.org/records/24148268)); it adds the proved BKM continuation pillar, so the Main Theorem needs only the open tether closing bound, and includes the repaired `FrohmanianTetherRateSmooth` reduction of Fefferman's Problem (A). Earlier: 0.1.5 [`10.5281/zenodo.24122596`](https://doi.org/10.5281/zenodo.24122596) (Main Theorem framing, tether ⇒ BKM integrability, definition audit and corrected local hypotheses); 0.1.4 [`10.5281/zenodo.24120781`](https://doi.org/10.5281/zenodo.24120781) (module `ExplicitFlows`), 0.1.3 [`10.5281/zenodo.24102715`](https://doi.org/10.5281/zenodo.24102715) (DOI-only update of 0.1.2), 0.1.2 [`10.5281/zenodo.24102345`](https://doi.org/10.5281/zenodo.24102345). All versions: concept DOI [`10.5281/zenodo.24081999`](https://doi.org/10.5281/zenodo.24081999). The archive [`10.5281/zenodo.24082000`](https://doi.org/10.5281/zenodo.24082000) ([record](https://zenodo.org/records/24082000)) is version 0.1.1, which still contains the removed hypothesis `KineticEnergyDerivIsVelocity`.
+Apache 2.0 (see `LICENSE`). Cite via `CITATION.cff` or the Zenodo record of version 0.1.7, [`10.5281/zenodo.24410751`](https://doi.org/10.5281/zenodo.24410751) ([record](https://zenodo.org/records/24410751)); it adds the proved BKM continuation pillar, so the Main Theorem needs only the open tether closing bound, and includes the repaired `FrohmanianTetherRateSmooth` reduction of Fefferman's Problem (A). Earlier: 0.1.5 [`10.5281/zenodo.24122596`](https://doi.org/10.5281/zenodo.24122596) (Main Theorem framing, tether ⇒ BKM integrability, definition audit and corrected local hypotheses); 0.1.4 [`10.5281/zenodo.24120781`](https://doi.org/10.5281/zenodo.24120781) (module `ExplicitFlows`), 0.1.3 [`10.5281/zenodo.24102715`](https://doi.org/10.5281/zenodo.24102715) (DOI-only update of 0.1.2), 0.1.2 [`10.5281/zenodo.24102345`](https://doi.org/10.5281/zenodo.24102345). All versions: concept DOI [`10.5281/zenodo.24081999`](https://doi.org/10.5281/zenodo.24081999). The archive [`10.5281/zenodo.24082000`](https://doi.org/10.5281/zenodo.24082000) ([record](https://zenodo.org/records/24082000)) is version 0.1.1, which still contains the removed hypothesis `KineticEnergyDerivIsVelocity`.
 
 ## Copyright
 
@@ -428,5 +426,5 @@ Zenodo records cited above or linking to this repository, with their concept DOI
 - A Kernel-Checked Conditional Reduction of Fefferman's Navier–Stokes Problem (A) to a Lipschitz Tether Rate and a Kato Maximal Solution: concept DOI (all versions) [10.5281/zenodo.24152112](https://doi.org/10.5281/zenodo.24152112); current version 1.0.1 (2026-12-03) [10.5281/zenodo.24810523](https://doi.org/10.5281/zenodo.24810523).
 - The Truth Gate: Locking Lean Formalizations to Their Papers' Exact Claims: concept DOI (all versions) [10.5281/zenodo.24296029](https://doi.org/10.5281/zenodo.24296029); current version 1.0.2 (2026-12-03) [10.5281/zenodo.24810506](https://doi.org/10.5281/zenodo.24810506).
 - Local Kato Theory for the Incompressible Navier–Stokes Equations on ℝ³, Kernel-Checked in Lean 4: A Maximal Solution with an H³ Blow-up Alternative for ν > 0 (Not Global Regularity; Not Fefferman's Problem (A)): concept DOI (all versions) [10.5281/zenodo.24302257](https://doi.org/10.5281/zenodo.24302257); current version 1.0 (2026-11-17) [10.5281/zenodo.24302258](https://doi.org/10.5281/zenodo.24302258).
-- The Frohmanian Tether on the Coadjoint Orbit: A Lean-Synchronized Statement: concept DOI (all versions) [10.5281/zenodo.23940665](https://doi.org/10.5281/zenodo.23940665); current version 1.0.0 (2026-11-11) [10.5281/zenodo.23940666](https://doi.org/10.5281/zenodo.23940666).
+- The Frohmanian Tether on the Coadjoint Orbit: A Lean-Synchronized Statement: concept DOI (all versions) [10.5281/zenodo.23940665](https://doi.org/10.5281/zenodo.23940665); current version 1.0.1 (2026-12-18) [10.5281/zenodo.25374372](https://doi.org/10.5281/zenodo.25374372).
 - The Frohmanian Tether on SDiff(T^3): A Metriplectic Correction, Its Canonicity, and an Obstruction to Damping: concept DOI (all versions) [10.5281/zenodo.24081952](https://doi.org/10.5281/zenodo.24081952); current version 0.1.1 (2026-11-09) [10.5281/zenodo.24081953](https://doi.org/10.5281/zenodo.24081953).

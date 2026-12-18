@@ -10,7 +10,7 @@ import FrohmanianTether.ClayStatements
 # Truth Gate: semantics lock (see `TRUTH_GATE.md`)
 
 PAPER_PATH: manuscript/main.tex
-PAPER_SHA256: b1e6a8e942383a99f501062261ae75f57f69986059e0a2f1087ea9503f880de9
+PAPER_SHA256: 1c2592e8e15f54390bb714daa6437395cf76d41e17bd9791712ae0d6008b7b3a
 PAPER_SECTION: Section 2 "Main results of version 0.1.5", Definition def:ptb ("The Frohmanian tether bound") and Theorem thm:mainA ("Main theorem, kernel-checked")
 
 Locked paper claim: Theorem `thm:mainA` ("Main theorem, kernel-checked"), quoted verbatim,
