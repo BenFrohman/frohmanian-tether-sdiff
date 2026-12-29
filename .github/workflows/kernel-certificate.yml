@@ -60,7 +60,7 @@ jobs:
             [ -n "$F" ] || continue
             echo "-- $F"
             lake env lean "$F" >> cert-out/axioms.raw.txt 2>&1 || { cat cert-out/axioms.raw.txt; exit 1; }
-          done < cert-out/KernelCertificateAudit.files
+          done < /tmp/KernelCertificateAudit.files
           python3 certificates/tools/check_audit.py cert-out/axioms.raw.txt > cert-out/axioms.txt || { tail -50 cert-out/axioms.txt; exit 1; }
           tail -1 cert-out/axioms.txt
       - name: '#print axioms (collectAxioms) for every Scratch declaration'
